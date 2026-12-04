@@ -40,6 +40,10 @@
       <HintPath>..\..\..\..\AVEVA\Engineering15.7.1\Aveva.Core.Database.View.dll</HintPath>
       <Private>False</Private>
     </Reference>
+    <Reference Include="Aveva.Core.Database.Xml">
+      <HintPath>..\..\..\..\AVEVA\Engineering15.7.1\Aveva.Core.Database.Xml.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
     <Reference Include="Aveva.Core.Utilities">
       <HintPath>..\..\..\..\AVEVA\Engineering15.7.1\Aveva.Core.Utilities.dll</HintPath>
       <Private>False</Private>
@@ -70,6 +74,7 @@
     <Compile Include="ComparedTag.cs" />
     <Compile Include="ComparedTagsList.cs" />
     <Compile Include="DbElementExtensions.cs" />
+    <Compile Include="DbAsOfScope.cs" />
     <Compile Include="ObjectAsString.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Properties\Settings.Designer.cs">

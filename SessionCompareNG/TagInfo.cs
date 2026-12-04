@@ -7,6 +7,7 @@ using Aveva.Core.PMLNet;
 using Aveva.Core.Database.View;
 using Aveva.Core.Utilities.CommandLine;
 using Aveva.Engineering.Grids.Implementation;
+using Aveva.Core.Database.Xml;
 
 namespace SessionCompareNG
 {
@@ -145,30 +146,30 @@ namespace SessionCompareNG
 
         private void ProcessAttributeValues(AttributeCollect ac)
         {
-            Db.SwitchToOldSession(Session);
-            DbElement = DbElement.GetElement(Name);
+            DateTime asOf = Session.Date;
+            List<Db> dbs = MDB.CurrentMDB.GetDBArray(DbType.Engineering).ToList();
 
-            if (!DbElement.IsNull)
+            using (DbAsOfScope.Enter(dbs, asOf))
             {
-                IsNull = false;
-                RefNo = DbElement.GetRef();
-                if (ac == AttributeCollect.ALL)
+                DbElement = DbElement.GetElement(Name);
+
+                if (!DbElement.IsNull)
                 {
-                    AttributesDict = ProcessAttributes();
+                    IsNull = false;
+                    RefNo = DbElement.GetRef();
+                    if (ac == AttributeCollect.ALL)
+                    {
+                        AttributesDict = ProcessAttributes();
+                    }
+                    else
+                    {
+                        AttributesDict = ProcessLstDefAttrbutes();
+                    }
                 }
                 else
                 {
-                    AttributesDict = ProcessLstDefAttrbutes();
+                    IsNull = true;
                 }
-            }
-            else
-            {
-                IsNull = true;
-            }
-
-            if (Db.IsSwitched())
-            {
-                Db.SwitchBackSession(true);
             }
         }
 
@@ -206,7 +207,10 @@ namespace SessionCompareNG
 
         private List<DbAttribute> GetPossibleAttributes()
         {
-            return UDET.DisplayAttributes().ToList();
+            List<DbAttribute> udas = UDET.DisplayAttributes().ToList();
+            List<DbAttribute> distUdas = DbDistributedAttribute.GetAllDistributedAttributes(UDET).Select(d => d.AttributePart).ToList();
+            udas.AddRange(distUdas);
+            return udas;
         }
 
         private Dictionary<string, Attribute> ProcessAttributes()
