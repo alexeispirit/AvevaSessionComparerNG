@@ -109,7 +109,7 @@ namespace SessionCompareNG
             DbSession currSession = CurrentSessionTag.Session;
             CurrentSession = new Session(currSession.User, currSession.SessionNumber, currSession.Date);
 
-            if (AttributesEqual())
+            if ((State == TagState.Modified || State == TagState.Uncompared) && AttributesEqual())
                 State = TagState.Idle;
         }
 
