@@ -8,6 +8,7 @@ using Aveva.Core.Database.View;
 using Aveva.Core.Utilities.CommandLine;
 using Aveva.Engineering.Grids.Implementation;
 using Aveva.Core.Database.Xml;
+using System.Runtime.CompilerServices;
 
 namespace SessionCompareNG
 {
@@ -21,6 +22,7 @@ namespace SessionCompareNG
         public string RefNo;
         public string Name;
         public int SessionNumber;
+        public DateTime Date;
         public bool IsNull;
         ListDefinition LstDef;
         public List<DbAttribute> PossibleAttributes = new List<DbAttribute>();
@@ -52,6 +54,23 @@ namespace SessionCompareNG
         }
 
         [PMLNetCallable]
+        public TagInfo(string dbName, string udetName, string tagName, string dateStr)
+        {
+            DateTime date = DateTime.Parse(dateStr);
+            Init(dbName, udetName, tagName, date);
+            ProcessAttributeValues(AttributeCollect.ALL);
+        }
+
+        [PMLNetCallable]
+        public TagInfo(string dbName, string udetName, string tagName, string dateStr, string lstRef)
+        {
+            DateTime date = DateTime.Parse(dateStr);
+            Init(dbName, udetName, tagName, date);
+            LstDef = new ListDefinition(lstRef);
+            ProcessAttributeValues(AttributeCollect.LSTDEF);
+        }
+
+        [PMLNetCallable]
         public void Assign(TagInfo that)
         {
             Db = that.Db;
@@ -61,6 +80,7 @@ namespace SessionCompareNG
             LstDef = that.LstDef;
             RefNo = that.RefNo;
             Name = that.Name;
+            Date = that.Date;
             SessionNumber = that.SessionNumber;
             IsNull = that.IsNull;
             PossibleAttributes = that.PossibleAttributes;
@@ -106,8 +126,17 @@ namespace SessionCompareNG
             SessionNumber = sessionNo;
             Db = Database(dbName);
             Session = DbSession(Db, SessionNumber);
+            Date = Session.Date;
             UDET = Udet(udetName);
-            PossibleAttributes = GetPossibleAttributes();
+            PossibleAttributes = UDET.PossibleAttributes();
+        }
+
+        private void Init(string dbName, string udetName, string tagName, DateTime date)
+        {
+            Name = tagName;
+            Date = date.ToLocalTime();
+            UDET = Udet(udetName);
+            PossibleAttributes = UDET.PossibleAttributes();
         }
 
         private Db Database(string dbName) 
@@ -146,7 +175,9 @@ namespace SessionCompareNG
 
         private void ProcessAttributeValues(AttributeCollect ac)
         {
-            DateTime asOf = Session.Date;
+            DbElement dbEle = DbElement.GetElement(Name);
+            DateTime asOf = dbEle.GetMinCreationDate(Date.AddSeconds(1));            
+
             List<Db> dbs = MDB.CurrentMDB.GetDBArray(DbType.Engineering).ToList();
 
             using (DbAsOfScope.Enter(dbs, asOf))
@@ -205,13 +236,6 @@ namespace SessionCompareNG
             return attributes;
         }
 
-        private List<DbAttribute> GetPossibleAttributes()
-        {
-            List<DbAttribute> udas = UDET.DisplayAttributes().ToList();
-            List<DbAttribute> distUdas = DbDistributedAttribute.GetAllDistributedAttributes(UDET).Select(d => d.AttributePart).ToList();
-            udas.AddRange(distUdas);
-            return udas;
-        }
 
         private Dictionary<string, Attribute> ProcessAttributes()
         {

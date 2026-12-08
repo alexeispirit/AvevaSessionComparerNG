@@ -68,5 +68,30 @@ namespace SessionCompareNG
 
             return value.Length > 1000 ? value.Substring(0, 999) : value;
         }
+
+        public static DateTime GetMinCreationDate(this DbElement dbElement, DateTime origDate)
+        {
+            Db db = dbElement.Db;
+            DbSession sess;
+            try
+            {
+                sess = db.SessionBeforeDate(origDate);
+                if (sess == null)
+                    sess = db.GetFirstSession();
+            }
+            catch (InvalidSession)
+            { sess = db.GetFirstSession(); }
+
+            int createNo = dbElement.GetInteger(DbAttributeInstance.CRSESS);
+
+            if (createNo > sess.SessionNumber)
+            {
+                return db.Session(createNo).Date.AddSeconds(1);
+            }
+            else
+            {
+                return origDate;
+            }
+        }
     }
 }

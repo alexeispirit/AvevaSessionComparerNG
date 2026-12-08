@@ -11,11 +11,9 @@ namespace SessionCompareNG
         
         private DbAsOfScope() { }
 
-        public static DbAsOfScope Enter(IEnumerable<Db> dbs, DateTime? asOf)
+        public static DbAsOfScope Enter(IEnumerable<Db> dbs, DateTime asOf)
         {
             DbAsOfScope scope = new DbAsOfScope();
-            if (!asOf.HasValue)
-                return scope;
 
             try
             {
@@ -24,7 +22,10 @@ namespace SessionCompareNG
                     if (db == null || scope._switched.Contains(db))
                         continue;
 
-                    DbSession s = db.SessionBeforeDate(asOf.Value);
+                    DbSession s = db.SessionBeforeDate(asOf);
+                    if (s == null)
+                        s = db.GetFirstSession();
+                    
                     if (s == null)
                         continue;
 
@@ -36,6 +37,7 @@ namespace SessionCompareNG
             catch
             {
                 scope.Dispose();
+                Console.WriteLine("Db switch error");
                 throw;
             }
         }

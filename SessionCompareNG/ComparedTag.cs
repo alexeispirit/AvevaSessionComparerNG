@@ -18,6 +18,8 @@ namespace SessionCompareNG
         public List<ComparedAttribute> Attributes { get; set; }
         public Session PreviousSession { get; set; }
         public Session CurrentSession { get; set; }
+        public DateTime PreviousDate { get; set; }
+        public DateTime CurrentDate { get; set; }
 
         public ComparedTag(TagInfo prevSessionTag, TagInfo currSessionTag, TagState state) 
         {
@@ -95,21 +97,29 @@ namespace SessionCompareNG
             {
                 string attrName = CurrentSessionTag.AttributesDict[attrKey].Name;
                 string attrDesc = CurrentSessionTag.AttributesDict[attrKey].Description;
+
+                Attribute prevAtt;
+                Attribute currAtt;
+
+                PreviousSessionTag.AttributesDict.TryGetValue(attrKey.ToLower(), out prevAtt);
+                CurrentSessionTag.AttributesDict.TryGetValue(attrKey.ToLower(), out currAtt);
+
+                string prevValue = prevAtt != null ? prevAtt.Value : "unset";
+                string currValue = currAtt != null ? currAtt.Value : "unset";
+
                 ComparedAttribute comparedAttribute = new ComparedAttribute(
                     attrName,
                     attrDesc,
-                    PreviousSessionTag.AttributesDict[attrKey.ToLower()].Value,
-                    CurrentSessionTag.AttributesDict[attrKey.ToLower()].Value);
+                    prevValue,
+                    currValue
+                );
                 Attributes.Add(comparedAttribute);
             }
 
-            DbSession prevSession = PreviousSessionTag.Session;
-            PreviousSession = new Session(prevSession.User, prevSession.SessionNumber, prevSession.Date);
+            PreviousDate = PreviousSessionTag.Date;
+            CurrentDate = CurrentSessionTag.Date;
 
-            DbSession currSession = CurrentSessionTag.Session;
-            CurrentSession = new Session(currSession.User, currSession.SessionNumber, currSession.Date);
-
-            if (AttributesEqual())
+            if ((State == TagState.Modified || State == TagState.Uncompared) && AttributesEqual())
                 State = TagState.Idle;
         }
 
@@ -125,10 +135,10 @@ namespace SessionCompareNG
                 throw new Exception("Two TagInfo objects required.");
             }
 
-            if (prevSessionTag.Name != currSessionTag.Name)
-            {
-                throw new Exception("Tags have different names.");
-            }
+            //if (prevSessionTag.Name != currSessionTag.Name)
+            //{
+            //    throw new Exception("Tags have different names.");
+            //}
 
             if (prevSessionTag.UDET.Name != currSessionTag.UDET.Name)
             {
