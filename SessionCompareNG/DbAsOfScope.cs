@@ -52,10 +52,13 @@ namespace SessionCompareNG
                     {
                         if (_switched[i].IsSwitched())
                         {
-                            _switched[i].SwitchToLatestSession(true);
+                            _switched[i].SwitchBackSession(true);
                         }
                     }
-                    catch { }
+                    catch 
+                    {
+                        Console.WriteLine("Cannot switch db back");
+                    }
                 }
             }
             finally
