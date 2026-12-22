@@ -153,8 +153,8 @@ namespace SessionCompareNG
             writer.WriteAttributeString("State", State.ToString());
             writer.WriteAttributeString("PreviousRef", PreviousSessionTag.RefNo);
             writer.WriteAttributeString("CurrentRef", CurrentSessionTag.RefNo);
-            PreviousSession.WriteXml(writer, SessionType.Previous);
-            CurrentSession.WriteXml(writer, SessionType.Current);
+            //PreviousSession.WriteXml(writer, SessionType.Previous);
+            //CurrentSession.WriteXml(writer, SessionType.Current);
             writer.WriteStartElement("Attributes");
             Attributes.ForEach(attr => attr.WriteXml(writer));
             writer.WriteEndElement();
