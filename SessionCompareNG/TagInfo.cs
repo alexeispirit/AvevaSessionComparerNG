@@ -176,7 +176,12 @@ namespace SessionCompareNG
         private void ProcessAttributeValues(AttributeCollect ac)
         {
             DbElement dbEle = DbElement.GetElement(Name);
-            DateTime asOf = dbEle.GetMinCreationDate(Date.AddSeconds(1));            
+            DateTime asOf;
+
+            if ((dbEle == null || dbEle.IsNull) && Session != null)
+                asOf = Session.Date.AddSeconds(1);
+            else
+                asOf = dbEle.GetMinCreationDate(Date.AddSeconds(1));            
 
             List<Db> dbs = MDB.CurrentMDB.GetDBArray(DbType.Engineering).ToList();
 
