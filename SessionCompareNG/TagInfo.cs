@@ -96,7 +96,7 @@ namespace SessionCompareNG
             {
                 Hashtable attHashtable = new Hashtable();
                 attHashtable[1] = key;
-                attHashtable[2] = AttributesDict[key];
+                attHashtable[2] = AttributesDict[key].Value;
                 result[++i] = attHashtable;
             }
             return result;
