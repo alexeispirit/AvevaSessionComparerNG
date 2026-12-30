@@ -95,7 +95,7 @@ namespace SessionCompareNG
             foreach (string key in AttributesDict.Keys)
             {
                 Hashtable attHashtable = new Hashtable();
-                attHashtable[1] = key;
+                attHashtable[1] = AttributesDict[key].OriginalName;
                 attHashtable[2] = AttributesDict[key].Value;
                 result[++i] = attHashtable;
             }
@@ -105,7 +105,7 @@ namespace SessionCompareNG
         [PMLNetCallable]
         public string Attribute(string name)
         {
-            Attribute attValue = new Attribute(String.Empty, String.Empty, String.Empty);
+            Attribute attValue = new Attribute(String.Empty, String.Empty, String.Empty, String.Empty);
             AttributesDict.TryGetValue(name.ToLower(), out attValue);
             return attValue.Value;
         }
@@ -229,7 +229,7 @@ namespace SessionCompareNG
                         DbViewElement dbViewElement = new DbViewElement(DbElement, dbView);
                         object obj = column.GetValue(dbViewElement);
                         string value = ObjectAsString.ToString(obj);
-                        attributes.Add(colDef.Key.ToLower(), new Attribute(colDef.Key, colDef.Title, value));
+                        attributes.Add(colDef.Key.ToLower(), new Attribute(colDef.Key, colDef.Key, colDef.Title, value));
                     } 
                     catch(Exception ex)
                     {
@@ -246,14 +246,15 @@ namespace SessionCompareNG
         {
             Dictionary<string, Attribute> attributes = new Dictionary<string, Attribute>();
 
-            attributes.Add("ref", new Attribute("refno", "Reference Number", RefNo));
+            attributes.Add("ref", new Attribute("refno", "RefNo", "Reference Number", RefNo));
 
             foreach (DbAttribute dbAttribute in PossibleAttributes)
             {
-                string attrName = dbAttribute.Name.ToLower();
+                string origAttrName = dbAttribute.Name;
+                string attrName = origAttrName.ToLower();
                 string attrValue = DbElement.GetAttributeValueAsString(dbAttribute);
                 string attrDesc = dbAttribute.Description;
-                attributes.Add(attrName, new Attribute(attrName, attrDesc, attrValue));
+                attributes.Add(attrName, new Attribute(attrName, origAttrName, attrDesc, attrValue));
             }
             
             return attributes;
